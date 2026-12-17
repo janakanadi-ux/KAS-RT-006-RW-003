@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kas & Iuran Warga RT 006 RW 003 - Dusun Talun</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- HEADER & NAVIGATION -->
+    <header class="bg-emerald-700 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Logo & Judul -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-white text-xl shrink-0 shadow-inner">
+                        <i class="fa-solid fa-house-chimney-user"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold leading-tight">Kas & Iuran Warga RT 006 RW 003</h1>
+                        <p class="text-emerald-100 text-xs sm:text-sm">Dusun Talun, Desa Cirebon Girang &bull; Mulai Oktober 2026</p>
+                    </div>
+                </div>
+
+                <!-- Status Sync, Tombol Sinkronisasi & Mode Bendahara -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <div id="syncBadge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-800/70 text-emerald-100 border border-emerald-600/50">
+                        <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span id="syncText">Mode Lokal</span>
+                    </div>
+
+                    <button onclick="syncFromGoogleSheets(true)" title="Tarik data terbaru dari Google Sheets" class="bg-white/15 hover:bg-white/25 active:scale-95 transition px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+                        <i id="syncIcon" class="fa-solid fa-rotate"></i>
+                        <span class="hidden sm:inline">Sinkronisasi</span>
+                    </button>
+
+                    <button id="btnBendahara" onclick="handleBendaharaToggle()" class="bg-amber-400 hover:bg-amber-500 active:scale-95 transition px-3 py-1.5 rounded-lg text-xs font-bold text-slate-900 flex items-center gap-1.5 shadow-sm">
+                        <i id="bendaharaIcon" class="fa-solid fa-lock"></i>
+                        <span id="bendaharaText">Mode Bendahara (Terkunci)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="bg-emerald-800/50 border-t border-emerald-600/40">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <nav class="flex space-x-1 overflow-x-auto py-2 no-scrollbar">
+                    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition bg-white text-emerald-800 shadow-sm">
+                        <i class="fa-solid fa-chart-pie"></i> Dashboard
+                    </button>
+                    <button onclick="switchTab('iuran')" data-tab="iuran" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap flex items-center gap-2 transition text-emerald-100 hover:bg-white/10">
+                        <i class="fa-solid fa-table-cells"></i> Iuran Bulanan
+                    </button>
+                    <button onclick="switchTab('kas')" data-tab="kas" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap flex items-center gap-2 transition text-emerald-100 hover:bg-white/10">
+                        <i class="fa-solid fa-book"></i> Buku Kas
+                    </button>
+                    <button onclick="switchTab('warga')" data-tab="warga" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap flex items-center gap-2 transition text-emerald-100 hover:bg-white/10">
+                        <i class="fa-solid fa-users"></i> Data Warga (<span id="navWargaCount">47</span>)
+                    </button>
+                    <button onclick="switchTab('pengaturan')" data-tab="pengaturan" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap flex items-center gap-2 transition text-emerald-100 hover:bg-white/10">
+                        <i class="fa-solid fa-gear"></i> Pengaturan & Sync
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+        <!-- Banner Read-Only -->
+        <div id="readOnlyBanner" class="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-4 py-2.5 text-xs sm:text-sm flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-eye text-amber-600 shrink-0"></i>
+                <span>Mode <strong>Lihat Saja (Read-Only)</strong> aktif. Klik <strong>Mode Bendahara (Terkunci)</strong> dan masukkan PIN untuk mengedit data.</span>
+            </div>
+        </div>
+
+        <!-- ================================================= -->
+        <!-- TAB 1: DASHBOARD RINGKASAN                        -->
+        <!-- ================================================= -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+            <!-- Pemilih Periode Evaluasi -->
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800">Ringkasan Keuangan RT 006 RW 003</h2>
+                    <p class="text-xs text-slate-500">Periode iuran resmi dimulai dari <strong>Oktober 2026</strong> &bull; Tarif: <span class="font-semibold text-emerald-700" id="dashNominalLabel">Rp 8.000</span> / KK / bulan</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="dashPeriod" class="text-xs font-semibold text-slate-600 uppercase">Periode:</label>
+                    <select id="dashPeriod" onchange="onGlobalPeriodChange(this.value)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                    </select>
+                </div>
+            </div>
+
+            <!-- 4 Kartu Statistik Utama -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Total Saldo Kas RT -->
+                <div class="bg-gradient-to-br from-emerald-600 to-emerald-700 text-white rounded-xl p-5 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <p class="text-emerald-100 text-xs font-semibold uppercase tracking-wider">Total Saldo Kas RT</p>
+                        <div class="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center">
+                            <i class="fa-solid fa-wallet text-white"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-bold mt-2" id="cardSaldoKas">Rp 0</h3>
+                    <p class="text-emerald-100 text-xs mt-1">Iuran + Kas Masuk - Pengeluaran</p>
+                </div>
+
+                <!-- Total Pemasukan Iuran -->
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <p class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Iuran (<span id="cardPeriodLabel">Okt 2026</span>)</p>
+                        <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i class="fa-solid fa-hand-holding-dollar"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-bold text-emerald-700 mt-2" id="cardIuranPeriode">Rp 0</h3>
+                    <div class="mt-2 flex items-center justify-between text-xs">
+                        <span class="text-slate-500">Total kumulatif:</span>
+                        <span class="font-semibold text-slate-700" id="cardIuranTotal">Rp 0</span>
+                    </div>
+                </div>
+
+                <!-- Warga Lunas vs Belum -->
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <p class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Status Warga</p>
+                        <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <i class="fa-solid fa-users-viewfinder"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <h3 class="text-2xl font-bold text-slate-800"><span id="cardLunasCount">0</span><span class="text-sm font-medium text-slate-400"> / <span id="cardTotalWarga">47</span> KK</span></h3>
+                        <span id="cardPctBadge" class="ml-auto px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2 mt-2.5 overflow-hidden">
+                        <div id="cardProgressBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1.5">Belum lunas: <span class="font-semibold text-rose-600" id="cardBelumCount">47 KK</span></p>
+                </div>
+
+                <!-- Total Pengeluaran Kas -->
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <p class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Total Pengeluaran</p>
+                        <div class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                            <i class="fa-solid fa-arrow-trend-down"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-bold text-rose-600 mt-2" id="cardPengeluaran">Rp 0</h3>
+                    <p class="text-slate-500 text-xs mt-1">Pemasukan lain: <span class="font-semibold text-emerald-600" id="cardPemasukanLain">Rp 0</span></p>
+                </div>
+            </div>
+
+            <!-- Grid Bawah: Rekapitulasi Mulai Okt 2026 & Transaksi Kas Terbaru -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Rekap Per Bulan (Hanya mulai Oktober 2026) -->
+                <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800">Rekap Iuran Per Bulan (Mulai Okt 2026)</h3>
+                        <button onclick="switchTab('iuran')" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">Kelola Iuran <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-2.5">Periode</th>
+                                    <th class="px-4 py-2.5 text-center">Lunas</th>
+                                    <th class="px-4 py-2.5 text-center">Belum</th>
+                                    <th class="px-4 py-2.5 text-right">Terkumpul</th>
+                                    <th class="px-4 py-2.5 text-right">Progres</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashMonthlyBody" class="divide-y divide-slate-100">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Transaksi Kas Terbaru -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col">
+                    <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800">Transaksi Kas Terbaru</h3>
+                        <button onclick="switchTab('kas')" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">Lihat Semua</button>
+                    </div>
+                    <div id="dashRecentTx" class="p-4 space-y-2.5 flex-1 overflow-y-auto max-h-96">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- TAB 2: IURAN BULANAN (DAFTAR & MATRIKS)           -->
+        <!-- ================================================= -->
+        <section id="tab-iuran" class="tab-content hidden space-y-4">
+            <!-- Toolbar Pencarian, Filter & Mode Tampilan -->
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 space-y-3">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="iuranPeriodSelect" onchange="onGlobalPeriodChange(this.value)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                        </select>
+                        <select id="iuranStatusFilter" onchange="renderIuranViews()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                            <option value="all">Semua Status</option>
+                            <option value="lunas">Sudah Lunas</option>
+                            <option value="belum">Belum Bayar</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative flex-1 sm:w-56">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="iuranSearch" oninput="renderIuranViews()" placeholder="Cari nama / No. KK..." class="w-full pl-8 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+
+                        <!-- Switch Daftar / Matriks -->
+                        <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+                            <button id="btnViewDaftar" onclick="setIuranView('daftar')" class="px-3 py-1.5 rounded-md text-xs font-semibold transition bg-white text-emerald-700 shadow-sm">
+                                <i class="fa-solid fa-list mr-1"></i>Daftar
+                            </button>
+                            <button id="btnViewMatriks" onclick="setIuranView('matriks')" class="px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-600 hover:text-slate-800">
+                                <i class="fa-solid fa-table-cells mr-1"></i>Matriks
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tampilan DAFTAR (Fokus 1 Periode) -->
+            <div id="iuranViewDaftar" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-slate-600 text-xs uppercase border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 text-center w-12">No</th>
+                                <th class="px-4 py-3">Nama Kepala Keluarga</th>
+                                <th class="px-4 py-3 hidden sm:table-cell">No. KK</th>
+                                <th class="px-4 py-3 text-right">Iuran</th>
+                                <th class="px-4 py-3 text-center w-40">Status (<span id="listPeriodBadge">Okt 2026</span>)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="iuranDaftarBody" class="divide-y divide-slate-100">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tampilan MATRIKS (Okt 2026 s/d Des 2027) -->
+            <div id="iuranViewMatriks" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-xs text-slate-600 flex flex-wrap items-center gap-4">
+                    <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-emerald-600 text-white inline-flex items-center justify-center"><i class="fa-solid fa-check text-[9px]"></i></span> Lunas</span>
+                    <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-slate-100 border border-slate-300 text-slate-400 inline-flex items-center justify-center">-</span> Belum</span>
+                    <span class="ml-auto font-medium text-slate-500">Menampilkan Okt 2026 – Des 2027 (tanpa Jan–Sep 2026)</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead class="bg-slate-100 text-slate-700 uppercase border-b border-slate-200" id="iuranMatriksHead">
+                        </thead>
+                        <tbody id="iuranMatriksBody" class="divide-y divide-slate-100">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- TAB 3: BUKU KAS (PEMASUKAN & PENGELUARAN)         -->
+        <!-- ================================================= -->
+        <section id="tab-kas" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Form Tambah Transaksi -->
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 h-fit">
+                    <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-plus-circle text-emerald-600"></i> Catat Transaksi Kas
+                    </h3>
+                    <form id="kasForm" onsubmit="addKasTransaction(event)" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Transaksi</label>
+                            <select id="kasJenis" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                                <option value="masuk">Pemasukan Lain (Sumbangan, dll)</option>
+                                <option value="keluar">Pengeluaran (Kebersihan, Lampu, Rapat)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+                            <input type="date" id="kasTanggal" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan / Uraian</label>
+                            <input type="text" id="kasKeterangan" required placeholder="Contoh: Beli lampu jalan gang 2" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal (Rp)</label>
+                            <input type="number" id="kasNominal" min="1" required placeholder="50000" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <button type="submit" id="btnSimpanKas" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan Transaksi
+                        </button>
+                        <p id="kasLockHint" class="text-[11px] text-amber-600 text-center">Buka Mode Bendahara untuk mencatat transaksi kas.</p>
+                    </form>
+                </div>
+
+                <!-- Riwayat Buku Kas -->
+                <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800">Riwayat Buku Kas RT</h3>
+                            <p class="text-xs text-slate-500">
+                                Masuk: <span class="text-emerald-600 font-semibold" id="kasSumMasuk">Rp 0</span> &bull;
+                                Keluar: <span class="text-rose-600 font-semibold" id="kasSumKeluar">Rp 0</span>
+                            </p>
+                        </div>
+                        <select id="kasFilter" onchange="renderKasTable()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-medium outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                            <option value="all">Semua Transaksi</option>
+                            <option value="masuk">Pemasukan</option>
+                            <option value="keluar">Pengeluaran</option>
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Tanggal</th>
+                                    <th class="px-4 py-3">Keterangan</th>
+                                    <th class="px-4 py-3 text-center">Jenis</th>
+                                    <th class="px-4 py-3 text-right">Nominal</th>
+                                    <th class="px-4 py-3 text-center w-16">Hapus</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kasTableBody" class="divide-y divide-slate-100">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- TAB 4: DATA WARGA                                 -->
+        <!-- ================================================= -->
+        <section id="tab-warga" class="tab-content hidden space-y-4">
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Daftar Kepala Keluarga (<span id="wargaCountHeader">47</span> KK)</h2>
+                    <p class="text-xs text-slate-500">Dusun Talun RT 006 RW 003, Desa Cirebon Girang</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative flex-1 sm:w-56">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="wargaSearch" oninput="renderWargaTable()" placeholder="Cari nama / No. KK..." class="w-full pl-8 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <button onclick="openWargaModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
+                        <i class="fa-solid fa-user-plus"></i> Tambah Warga
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 text-center w-12">No</th>
+                                <th class="px-4 py-3">Nama Kepala Keluarga</th>
+                                <th class="px-4 py-3">No. KK</th>
+                                <th class="px-4 py-3">Alamat</th>
+                                <th class="px-4 py-3 text-center w-24">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wargaTableBody" class="divide-y divide-slate-100">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- TAB 5: PENGATURAN, EXPORT & GOOGLE SHEETS         -->
+        <!-- ================================================= -->
+        <section id="tab-pengaturan" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Form Pengaturan -->
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <i class="fa-solid fa-sliders text-emerald-600"></i> Pengaturan Aplikasi & Google Sheets
+                    </h3>
+                    <form onsubmit="saveSettings(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">URL Web App Google Apps Script</label>
+                            <input type="url" id="settingApiUrl" placeholder="https://script.google.com/macros/s/AKfycbx.../exec" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <p class="text-[11px] text-slate-500 mt-1">Isi untuk sinkronisasi otomatis ke Google Sheets (GET/POST).</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal Iuran / Bulan (Rp)</label>
+                                <input type="number" id="settingNominal" min="1000" step="500" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">PIN Bendahara</label>
+                                <input type="password" id="settingPin" minlength="4" maxlength="12" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
+                                <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan
+                            </button>
+                            <button type="button" onclick="syncFromGoogleSheets(true)" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
+                                <i class="fa-solid fa-cloud-arrow-down"></i> Sinkronisasi Sekarang (Tarik Data)
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Export / Import / Backup -->
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <i class="fa-solid fa-file-export text-emerald-600"></i> Export Laporan & Cadangan Data
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="exportIuranCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition shadow-sm">
+                            <i class="fa-solid fa-file-excel"></i> Export Rekap Iuran (CSV)
+                        </button>
+                        <button onclick="exportKasCSV()" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition shadow-sm">
+                            <i class="fa-solid fa-file-csv"></i> Export Buku Kas (CSV)
+                        </button>
+                        <button onclick="exportBackupJSON()" class="bg-slate-700 hover:bg-slate-800 text-white px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition shadow-sm">
+                            <i class="fa-solid fa-download"></i> Export Backup (JSON)
+                        </button>
+                        <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-upload"></i> Import Backup (JSON)
+                            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <p class="text-[11px] text-slate-500">Kembalikan daftar warga ke 47 KK awal (Okt 2026).</p>
+                        <button onclick="confirmResetData()" class="text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left"></i> Reset Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+        <p>Aplikasi Kas & Iuran RT 006 RW 003 Dusun Talun, Desa Cirebon Girang &bull; Periode awal: Oktober 2026 &bull; Default PIN Bendahara: <code>1234</code></p>
+    </footer>
+
+    <!-- MODAL: PIN BENDAHARA -->
+    <div id="pinModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-xs w-full overflow-hidden">
+            <div class="bg-emerald-700 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-bold text-sm"><i class="fa-solid fa-key mr-2"></i>PIN Mode Bendahara</h3>
+                <button onclick="closeModal('pinModal')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="verifyPin(event)" class="p-5 space-y-4">
+                <div>
+                    <input type="password" id="pinInput" inputmode="numeric" required placeholder="****" class="w-full text-center tracking-[0.5em] text-xl font-bold border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <p id="pinError" class="text-xs text-rose-600 text-center mt-2 hidden">PIN salah! Silakan coba lagi.</p>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+                    Buka Kunci
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: TAMBAH / EDIT WARGA -->
+    <div id="wargaModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="bg-emerald-700 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-bold text-sm" id="wargaModalTitle">Tambah Warga Baru</h3>
+                <button onclick="closeModal('wargaModal')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="saveWarga(event)" class="p-5 space-y-3.5">
+                <input type="hidden" id="wargaId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kepala Keluarga</label>
+                    <input type="text" id="wargaNama" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">No. Kartu Keluarga (KK)</label>
+                    <input type="text" id="wargaKK" placeholder="-" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat</label>
+                    <input type="text" id="wargaAlamat" required value="DUSUN TALUN RT 006 RW 003" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('wargaModal')" class="px-4 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: KONFIRMASI -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-bold text-slate-800 mb-1" id="confirmTitle">Konfirmasi</h3>
+            <p class="text-sm text-slate-600 mb-5" id="confirmMessage">Apakah Anda yakin?</p>
+            <div class="flex justify-center gap-2">
+                <button onclick="closeModal('confirmModal')" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">Batal</button>
+                <button id="confirmOkBtn" class="px-4 py-2 rounded-lg text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastText">Berhasil</span>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // DAFTAR PERIODE RESMI: MULAI OKTOBER 2026 s/d DESEMBER 2027
+        // (Januari - September 2026 sengaja tidak dimasukkan)
+        // ============================================================
+        const PERIODS = [
+            { key: "2026-10", label: "Oktober 2026",   short: "Okt 26" },
+            { key: "2026-11", label: "November 2026",  short: "Nov 26" },
+            { key: "2026-12", label: "Desember 2026",  short: "Des 26" },
+            { key: "2027-01", label: "Januari 2027",   short: "Jan 27" },
+            { key: "2027-02", label: "Februari 2027",  short: "Feb 27" },
+            { key: "2027-03", label: "Maret 2027",     short: "Mar 27" },
+            { key: "2027-04", label: "April 2027",     short: "Apr 27" },
+            { key: "2027-05", label: "Mei 2027",       short: "Mei 27" },
+            { key: "2027-06", label: "Juni 2027",      short: "Jun 27" },
+            { key: "2027-07", label: "Juli 2027",      short: "Jul 27" },
+            { key: "2027-08", label: "Agustus 2027",   short: "Agu 27" },
+            { key: "2027-09", label: "September 2027", short: "Sep 27" },
+            { key: "2027-10", label: "Oktober 2027",   short: "Okt 27" },
+            { key: "2027-11", label: "November 2027",  short: "Nov 27" },
+            { key: "2027-12", label: "Desember 2027",  short: "Des 27" }
+        ];
+
+        // ============================================================
+        // DATA 47 KEPALA KELUARGA RT 006 RW 003 DUSUN TALUN
+        // ============================================================
+        const DEFAULT_WARGA = [
+            { id: 1,  nama: "MAUDI",                   kk: "3209142006250000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 2,  nama: "NURLAELA",                kk: "3209142911240000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 3,  nama: "SUKAESI",                 kk: "3209141006240000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 4,  nama: "EVA NUR AROFAH",          kk: "3209141902240000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 5,  nama: "ABDUL WAHAB",             kk: "3209140801240008", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 6,  nama: "TRIS WASKITO RINI ABETO", kk: "3274032612220010", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 7,  nama: "DAINAH",                  kk: "3209140710220000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 8,  nama: "AGIL SUPRAYOGI",          kk: "3209141803220000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 9,  nama: "SURYANA",                 kk: "3209142010080110", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 10, nama: "JANAKA",                  kk: "3209142212210000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 11, nama: "MASRIA",                  kk: "3209142212210000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 12, nama: "FERI",                    kk: "3209142809210000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 13, nama: "RIDHO OKTAVIADI",         kk: "3209141908210000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 14, nama: "ROBAI",                   kk: "3209140312200000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 15, nama: "MUHAMAD FATKHURRIDO",     kk: "3209141911200000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 16, nama: "SANURI",                  kk: "3209141605140000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 17, nama: "DIDI SAUDI",              kk: "3209141403190010", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 18, nama: "SANTANUH",                kk: "3209141701190000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 19, nama: "FIRDAUS SIRIGAR",         kk: "3209142407180010", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 20, nama: "TAMSINA",                 kk: "3209141901170000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 21, nama: "ADE TRIYOHAN",            kk: "3209141707130000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 22, nama: "NURSIN",                  kk: "3209141906130000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 23, nama: "RUSWANDI",                kk: "3209140712120000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 24, nama: "SOBANA",                  kk: "3209142103120000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 25, nama: "YUDI FRIADI",             kk: "3209140603120010", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 26, nama: "JOHARI",                  kk: "3209141710110000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 27, nama: "AKID",                    kk: "3209140707110020", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 28, nama: "JOHAN ADE PANCA",         kk: "3209141306110000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 29, nama: "AHMAD AMIN",              kk: "3209140504110000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 30, nama: "MISBAK",                  kk: "3209140912100000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 31, nama: "SYAFI'I",                 kk: "3209141308100000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 32, nama: "SUMARI",                  kk: "3209141606100020", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 33, nama: "SALAMAH",                 kk: "3209142005100000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 34, nama: "ASTI",                    kk: "3209140402100010", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 35, nama: "ABDUL ROJAK",             kk: "3209140312090000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 36, nama: "SUKENA",                  kk: "3209140511090000", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 37, nama: "AKMARI",                  kk: "3209140311090060", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 38, nama: "JUBAEDAH",                kk: "3209141512080070", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 39, nama: "SAPTA",                   kk: "3209140912080020", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 40, nama: "AMDAD",                   kk: "3209140311080130", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 41, nama: "HAMBALI",                 kk: "3209141902061390", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 42, nama: "AHMAD SYARIFUDDIN",       kk: "3209141902061350", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 43, nama: "KANANI",                  kk: "3209141809073550", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 44, nama: "JAENUN",                  kk: "3209141902060660", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 45, nama: "ACHMAD SARI",             kk: "3209141809073560", alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 46, nama: "IRWAN IRNAWAN",           kk: "-",                alamat: "DUSUN TALUN RT 006 RW 003" },
+            { id: 47, nama: "NAMI",                    kk: "-",                alamat: "DUSUN TALUN RT 006 RW 003" }
+        ];
+
+        const STORAGE_KEY = "kas_rt006_rw003_okt2026_v1";
+        let activePeriod = "2026-10"; // Default: Oktober 2026
+        let iuranViewMode = "daftar";
+        let isBendaharaUnlocked = false;
+        let confirmCallback = null;
+
+        let appData = {
+            settings: {
+                apiUrl: "",
+                nominal: 8000,
+                pin: "1234"
+            },
+            warga: [],
+            iuran: {}, // { "2026-10": { "1": true, ... } }
+            kas: []    // [{ id, tanggal, jenis, keterangan, nominal }]
+        };
+
+        // ============================================================
+        // STORAGE & HELPERS
+        // ============================================================
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    appData = {
+                        settings: { ...appData.settings, ...(parsed.settings || {}) },
+                        warga: Array.isArray(parsed.warga) && parsed.warga.length ? parsed.warga : JSON.parse(JSON.stringify(DEFAULT_WARGA)),
+                        iuran: parsed.iuran || {},
+                        kas: Array.isArray(parsed.kas) ? parsed.kas : []
+                    };
+                } catch (e) {
+                    resetObject();
+                }
+            } else {
+                resetObject();
+            }
+        }
+
+        function resetObject() {
+            appData = {
+                settings: { apiUrl: "", nominal: 8000, pin: "1234" },
+                warga: JSON.parse(JSON.stringify(DEFAULT_WARGA)),
+                iuran: {},
+                kas: []
+            };
+            saveData();
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        }
+
+        function formatRp(num) {
+            return "Rp " + (Number(num) || 0).toLocaleString("id-ID");
+        }
+
+        function getPeriodObj(key) {
+            return PERIODS.find(p => p.key === key) || PERIODS[0];
+        }
+
+        function isPaid(periodKey, wargaId) {
+            return !!(appData.iuran[periodKey] && appData.iuran[periodKey][String(wargaId)]);
+        }
+
+        function showToast(msg, type = "success") {
+            const toast = document.getElementById("toast");
+            const icon = document.getElementById("toastIcon");
+            document.getElementById("toastText").innerText = msg;
+            if (type === "error") icon.className = "fa-solid fa-circle-xmark text-rose-400";
+            else if (type === "warn") icon.className = "fa-solid fa-triangle-exclamation text-amber-400";
+            else icon.className = "fa-solid fa-circle-check text-emerald-400";
+            toast.classList.remove("translate-y-24", "opacity-0");
+            setTimeout(() => toast.classList.add("translate-y-24", "opacity-0"), 2700);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add("hidden");
+        }
+
+        function openConfirm(title, message, onConfirm) {
+            document.getElementById("confirmTitle").innerText = title;
+            document.getElementById("confirmMessage").innerText = message;
+            confirmCallback = onConfirm;
+            document.getElementById("confirmModal").classList.remove("hidden");
+        }
+
+        document.getElementById("confirmOkBtn").addEventListener("click", () => {
+            if (confirmCallback) confirmCallback();
+            closeModal("confirmModal");
+        });
+
+        // ============================================================
+        // MODE BENDAHARA (PIN)
+        // ============================================================
+        function handleBendaharaToggle() {
+            if (isBendaharaUnlocked) {
+                isBendaharaUnlocked = false;
+                updateBendaharaUI();
+                showToast("Mode Bendahara dikunci kembali.", "warn");
+            } else {
+                document.getElementById("pinInput").value = "";
+                document.getElementById("pinError").classList.add("hidden");
+                document.getElementById("pinModal").classList.remove("hidden");
+                setTimeout(() => document.getElementById("pinInput").focus(), 100);
+            }
+        }
+
+        function verifyPin(e) {
+            e.preventDefault();
+            if (document.getElementById("pinInput").value.trim() === String(appData.settings.pin)) {
+                isBendaharaUnlocked = true;
+                closeModal("pinModal");
+                updateBendaharaUI();
+                showToast("Mode Bendahara aktif! Silakan kelola data.");
+            } else {
+                document.getElementById("pinError").classList.remove("hidden");
+            }
+        }
+
+        function requireBendahara() {
+            if (!isBendaharaUnlocked) {
+                showToast("Buka Mode Bendahara (PIN) terlebih dahulu!", "warn");
+                handleBendaharaToggle();
+                return false;
+            }
+            return true;
+        }
+
+        function updateBendaharaUI() {
+            const btn = document.getElementById("btnBendahara");
+            const icon = document.getElementById("bendaharaIcon");
+            const text = document.getElementById("bendaharaText");
+            const banner = document.getElementById("readOnlyBanner");
+            const btnKas = document.getElementById("btnSimpanKas");
+            const kasHint = document.getElementById("kasLockHint");
+
+            if (isBendaharaUnlocked) {
+                btn.className = "bg-white hover:bg-emerald-50 active:scale-95 transition px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-800 flex items-center gap-1.5 shadow-sm";
+                icon.className = "fa-solid fa-lock-open text-emerald-600";
+                text.innerText = "Mode Bendahara (Terbuka)";
+                banner.classList.add("hidden");
+                btnKas.disabled = false;
+                kasHint.classList.add("hidden");
+            } else {
+                btn.className = "bg-amber-400 hover:bg-amber-500 active:scale-95 transition px-3 py-1.5 rounded-lg text-xs font-bold text-slate-900 flex items-center gap-1.5 shadow-sm";
+                icon.className = "fa-solid fa-lock";
+                text.innerText = "Mode Bendahara (Terkunci)";
+                banner.classList.remove("hidden");
+                btnKas.disabled = true;
+                kasHint.classList.remove("hidden");
+            }
+            renderAll();
+        }
+
+        // ============================================================
+        // INTEGRASI GOOGLE SHEETS
+        // ============================================================
+        function updateSyncBadge(connected, label = "") {
+            const dot = document.getElementById("syncDot");
+            const text = document.getElementById("syncText");
+            if (connected) {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-300";
+                text.innerText = label || "Terhubung Sheets";
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-amber-400";
+                text.innerText = label || "Mode Lokal";
+            }
+        }
+
+        async function syncFromGoogleSheets(showNotif = false) {
+            const url = (appData.settings.apiUrl || "").trim();
+            if (!url) {
+                updateSyncBadge(false);
+                if (showNotif) showToast("URL Google Sheets belum diisi di Pengaturan.", "warn");
+                return;
+            }
+
+            const icon = document.getElementById("syncIcon");
+            icon.classList.add("fa-spin");
+            try {
+                const res = await fetch(url);
+                const json = await res.json();
+                if (json.status === "success" && Array.isArray(json.data)) {
+                    const validKeys = new Set(PERIODS.map(p => p.key));
+                    let count = 0;
+                    json.data.forEach(row => {
+                        const period = String(row.Bulan_Tahun || "").trim();
+                        const idKK = String(row.ID_KK || "").trim();
+                        // Hanya sinkronisasi periode valid (>= 2026-10)
+                        if (validKeys.has(period) && idKK) {
+                            if (!appData.iuran[period]) appData.iuran[period] = {};
+                            appData.iuran[period][idKK] = true;
+                            count++;
+                        }
+                    });
+                    saveData();
+                    updateSyncBadge(true);
+                    renderAll();
+                    if (showNotif) showToast(`Berhasil menarik ${count} data dari Google Sheets!`);
+                } else {
+                    updateSyncBadge(false, "Respons invalid");
+                    if (showNotif) showToast("Format respons API tidak valid.", "error");
+                }
+            } catch (err) {
+                updateSyncBadge(false, "Gagal koneksi");
+                if (showNotif) showToast("Gagal terhubung ke Google Sheets.", "error");
+            } finally {
+                icon.classList.remove("fa-spin");
+            }
+        }
+
+        async function postToGoogleSheets(warga, periodKey, nominal) {
+            const url = (appData.settings.apiUrl || "").trim();
+            if (!url) return;
+            try {
+                await fetch(url, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        id_kk: warga.id,
+                        nama: warga.nama,
+                        bulan_tahun: periodKey,
+                        nominal: nominal
+                    })
+                });
+                updateSyncBadge(true);
+            } catch (err) {
+                showToast("Tersimpan lokal, gagal kirim ke Google Sheets.", "warn");
+            }
+        }
+
+        // ============================================================
+        // NAVIGASI & PERIODE
+        // ============================================================
+        function populatePeriodSelects() {
+            const html = PERIODS.map(p => `<option value="${p.key}" ${p.key === activePeriod ? "selected" : ""}>${p.label}</option>`).join("");
+            document.getElementById("dashPeriod").innerHTML = html;
+            document.getElementById("iuranPeriodSelect").innerHTML = html;
+        }
+
+        function onGlobalPeriodChange(newKey) {
+            activePeriod = newKey;
+            document.getElementById("dashPeriod").value = newKey;
+            document.getElementById("iuranPeriodSelect").value = newKey;
+            renderDashboard();
+            renderIuranViews();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+            document.getElementById("tab-" + tabId).classList.remove("hidden");
+
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add("bg-white", "text-emerald-800", "shadow-sm");
+                    btn.classList.remove("text-emerald-100", "hover:bg-white/10");
+                } else {
+                    btn.classList.remove("bg-white", "text-emerald-800", "shadow-sm");
+                    btn.classList.add("text-emerald-100", "hover:bg-white/10");
+                }
+            });
+
+            if (tabId === "pengaturan") loadSettingsForm();
+        }
+
+        function setIuranView(mode) {
+            iuranViewMode = mode;
+            const btnD = document.getElementById("btnViewDaftar");
+            const btnM = document.getElementById("btnViewMatriks");
+            const viewD = document.getElementById("iuranViewDaftar");
+            const viewM = document.getElementById("iuranViewMatriks");
+
+            if (mode === "daftar") {
+                btnD.className = "px-3 py-1.5 rounded-md text-xs font-semibold transition bg-white text-emerald-700 shadow-sm";
+                btnM.className = "px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-600 hover:text-slate-800";
+                viewD.classList.remove("hidden");
+                viewM.classList.add("hidden");
+            } else {
+                btnM.className = "px-3 py-1.5 rounded-md text-xs font-semibold transition bg-white text-emerald-700 shadow-sm";
+                btnD.className = "px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-600 hover:text-slate-800";
+                viewM.classList.remove("hidden");
+                viewD.classList.add("hidden");
+            }
+            renderIuranViews();
+        }
+
+        function renderAll() {
+            document.getElementById("navWargaCount").innerText = appData.warga.length;
+            document.getElementById("wargaCountHeader").innerText = appData.warga.length;
+            document.getElementById("dashNominalLabel").innerText = formatRp(appData.settings.nominal);
+            renderDashboard();
+            renderIuranViews();
+            renderKasTable();
+            renderWargaTable();
+            loadSettingsForm();
+        }
+
+        // ============================================================
+        // 1. DASHBOARD
+        // ============================================================
+        function renderDashboard() {
+            const nominal = Number(appData.settings.nominal) || 8000;
+            const totalWarga = appData.warga.length;
+            const pObj = getPeriodObj(activePeriod);
+
+            // Hitung total kumulatif iuran HANYA dari PERIODS resmi (>= Okt 2026)
+            let totalIuranAll = 0;
+            let monthlyRows = "";
+            let activeLunas = 0;
+
+            PERIODS.forEach(p => {
+                let lunas = 0;
+                appData.warga.forEach(w => { if (isPaid(p.key, w.id)) lunas++; });
+                if (p.key === activePeriod) activeLunas = lunas;
+
+                const belum = totalWarga - lunas;
+                const rp = lunas * nominal;
+                totalIuranAll += rp;
+                const pct = totalWarga > 0 ? Math.round((lunas / totalWarga) * 100) : 0;
+                const rowHighlight = p.key === activePeriod ? "bg-emerald-50/70 font-medium" : "";
+
+                monthlyRows += `
+                    <tr class="hover:bg-slate-50 cursor-pointer ${rowHighlight}" onclick="onGlobalPeriodChange('${p.key}')">
+                        <td class="px-4 py-2 text-slate-800">${p.label}</td>
+                        <td class="px-4 py-2 text-center text-emerald-600 font-semibold">${lunas}</td>
+                        <td class="px-4 py-2 text-center text-rose-500">${belum}</td>
+                        <td class="px-4 py-2 text-right font-medium">${formatRp(rp)}</td>
+                        <td class="px-4 py-2 text-right">
+                            <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${pct === 100 ? "bg-emerald-100 text-emerald-700" : pct > 0 ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-500"}">${pct}%</span>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // Hitung kas
+            let kasMasuk = 0, kasKeluar = 0;
+            appData.kas.forEach(t => {
+                if (t.jenis === "masuk") kasMasuk += Number(t.nominal);
+                else kasKeluar += Number(t.nominal);
+            });
+
+            const saldoRT = totalIuranAll + kasMasuk - kasKeluar;
+            const activePct = totalWarga > 0 ? Math.round((activeLunas / totalWarga) * 100) : 0;
+
+            document.getElementById("cardSaldoKas").innerText = formatRp(saldoRT);
+            document.getElementById("cardPeriodLabel").innerText = pObj.short;
+            document.getElementById("cardIuranPeriode").innerText = formatRp(activeLunas * nominal);
+            document.getElementById("cardIuranTotal").innerText = formatRp(totalIuranAll);
+            document.getElementById("cardLunasCount").innerText = activeLunas;
+            document.getElementById("cardTotalWarga").innerText = totalWarga;
+            document.getElementById("cardBelumCount").innerText = `${totalWarga - activeLunas} KK`;
+            document.getElementById("cardPctBadge").innerText = `${activePct}%`;
+            document.getElementById("cardProgressBar").style.width = `${activePct}%`;
+            document.getElementById("cardPengeluaran").innerText = formatRp(kasKeluar);
+            document.getElementById("cardPemasukanLain").innerText = formatRp(kasMasuk);
+            document.getElementById("dashMonthlyBody").innerHTML = monthlyRows;
+
+            // Transaksi Terbaru
+            const recentEl = document.getElementById("dashRecentTx");
+            const sorted = [...appData.kas].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).slice(0, 6);
+            if (!sorted.length) {
+                recentEl.innerHTML = `<div class="text-center text-slate-400 text-xs py-10"><i class="fa-solid fa-inbox text-2xl mb-2 block"></i>Belum ada transaksi kas tambahan.</div>`;
+            } else {
+                recentEl.innerHTML = sorted.map(t => `
+                    <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold text-slate-800 truncate">${t.keterangan}</p>
+                            <p class="text-[11px] text-slate-500">${t.tanggal}</p>
+                        </div>
+                        <span class="text-xs font-bold shrink-0 ${t.jenis === "masuk" ? "text-emerald-600" : "text-rose-600"}">
+                            ${t.jenis === "masuk" ? "+" : "-"}${formatRp(t.nominal)}
+                        </span>
+                    </div>
+                `).join("");
+            }
+        }
+
+        // ============================================================
+        // 2. TAB IURAN BULANAN (DAFTAR & MATRIKS)
+        // ============================================================
+        function renderIuranViews() {
+            const q = document.getElementById("iuranSearch").value.toLowerCase().trim();
+            const statusFilter = document.getElementById("iuranStatusFilter").value;
+            const nominal = Number(appData.settings.nominal) || 8000;
+            const pObj = getPeriodObj(activePeriod);
+            document.getElementById("listPeriodBadge").innerText = pObj.short;
+
+            const filtered = appData.warga.filter(w => {
+                const matchText = w.nama.toLowerCase().includes(q) || (w.kk || "").toLowerCase().includes(q);
+                if (!matchText) return false;
+                const paid = isPaid(activePeriod, w.id);
+                if (statusFilter === "lunas") return paid;
+                if (statusFilter === "belum") return !paid;
+                return true;
+            });
+
+            // RENDER DAFTAR
+            const daftarBody = document.getElementById("iuranDaftarBody");
+            if (!filtered.length) {
+                daftarBody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-400">Tidak ada data warga yang sesuai.</td></tr>`;
+            } else {
+                daftarBody.innerHTML = filtered.map((w, idx) => {
+                    const paid = isPaid(activePeriod, w.id);
+                    const btnCls = paid
+                        ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
+                        : "bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300";
+                    const lockCls = isBendaharaUnlocked ? "cursor-pointer active:scale-95" : "opacity-80 cursor-not-allowed";
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 text-center text-slate-500 text-xs">${idx + 1}</td>
+                            <td class="px-4 py-3">
+                                <div class="font-semibold text-slate-800">${w.nama}</div>
+                                <div class="text-[11px] text-slate-400 sm:hidden font-mono">KK: ${w.kk}</div>
+                            </td>
+                            <td class="px-4 py-3 hidden sm:table-cell text-slate-500 font-mono text-xs">${w.kk}</td>
+                            <td class="px-4 py-3 text-right font-medium text-slate-700">${formatRp(nominal)}</td>
+                            <td class="px-4 py-3 text-center">
+                                <button onclick="toggleIuran(${w.id}, '${activePeriod}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition inline-flex items-center justify-center gap-1.5 w-28 ${btnCls} ${lockCls}">
+                                    <i class="fa-solid ${paid ? "fa-check-circle" : "fa-circle-minus"}"></i>
+                                    ${paid ? "Lunas" : "Belum"}
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+
+            // RENDER MATRIKS (HANYA Okt 2026 - Des 2027)
+            const head = document.getElementById("iuranMatriksHead");
+            head.innerHTML = `
+                <tr>
+                    <th class="px-3 py-2.5 text-center w-10">No</th>
+                    <th class="px-3 py-2.5 min-w-[180px] sticky left-0 bg-slate-100 z-10 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)]">Kepala Keluarga</th>
+                    ${PERIODS.map(p => `<th class="px-1.5 py-2.5 text-center whitespace-nowrap ${p.key === activePeriod ? "bg-emerald-100 text-emerald-800" : ""}">${p.short}</th>`).join("")}
+                </tr>
+            `;
+
+            const mBody = document.getElementById("iuranMatriksBody");
+            if (!filtered.length) {
+                mBody.innerHTML = `<tr><td colspan="${PERIODS.length + 2}" class="text-center py-8 text-slate-400">Tidak ada data warga.</td></tr>`;
+            } else {
+                mBody.innerHTML = filtered.map((w, idx) => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-3 py-2 text-center text-slate-500">${idx + 1}</td>
+                        <td class="px-3 py-2 sticky left-0 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)] font-semibold text-slate-800 whitespace-nowrap">${w.nama}</td>
+                        ${PERIODS.map(p => {
+                            const paid = isPaid(p.key, w.id);
+                            return `
+                                <td class="px-1 py-1.5 text-center ${p.key === activePeriod ? "bg-emerald-50/50" : ""}">
+                                    <button onclick="toggleIuran(${w.id}, '${p.key}')" title="${w.nama} - ${p.label}"
+                                        class="w-7 h-7 rounded-md font-bold transition ${isBendaharaUnlocked ? "cursor-pointer active:scale-95" : "cursor-not-allowed opacity-85"} ${paid ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "bg-slate-100 hover:bg-slate-200 text-slate-400 border border-slate-200"}">
+                                        ${paid ? '<i class="fa-solid fa-check text-[10px]"></i>' : '-'}
+                                    </button>
+                                </td>
+                            `;
+                        }).join("")}
+                    </tr>
+                `).join("");
+            }
+        }
+
+        async function toggleIuran(wargaId, periodKey) {
+            if (!requireBendahara()) return;
+            const w = appData.warga.find(x => x.id === wargaId);
+            if (!w) return;
+            const nominal = Number(appData.settings.nominal) || 8000;
+
+            if (!appData.iuran[periodKey]) appData.iuran[periodKey] = {};
+            const newState = !appData.iuran[periodKey][String(wargaId)];
+            appData.iuran[periodKey][String(wargaId)] = newState;
+            saveData();
+            renderDashboard();
+            renderIuranViews();
+
+            const pLabel = getPeriodObj(periodKey).short;
+            if (newState) {
+                showToast(`${w.nama} (${pLabel}): LUNAS`);
+                if ((appData.settings.apiUrl || "").trim()) {
+                    await postToGoogleSheets(w, periodKey, nominal);
+                }
+            } else {
+                showToast(`${w.nama} (${pLabel}): BELUM LUNAS`, "warn");
+            }
+        }
+
+        // ============================================================
+        // 3. BUKU KAS
+        // ============================================================
+        function addKasTransaction(e) {
+            e.preventDefault();
+            if (!requireBendahara()) return;
+            const jenis = document.getElementById("kasJenis").value;
+            const tanggal = document.getElementById("kasTanggal").value;
+            const keterangan = document.getElementById("kasKeterangan").value.trim();
+            const nominal = parseInt(document.getElementById("kasNominal").value);
+
+            appData.kas.push({ id: Date.now(), jenis, tanggal, keterangan, nominal });
+            saveData();
+            e.target.reset();
+            document.getElementById("kasTanggal").value = "2026-10-01";
+            renderDashboard();
+            renderKasTable();
+            showToast("Transaksi kas berhasil disimpan!");
+        }
+
+        function deleteKasTransaction(id) {
+            if (!requireBendahara()) return;
+            openConfirm("Hapus Transaksi?", "Transaksi buku kas ini akan dihapus permanen.", () => {
+                appData.kas = appData.kas.filter(t => t.id !== id);
+                saveData();
+                renderDashboard();
+                renderKasTable();
+                showToast("Transaksi dihapus.");
+            });
+        }
+
+        function renderKasTable() {
+            const filter = document.getElementById("kasFilter").value;
+            let masuk = 0, keluar = 0;
+            appData.kas.forEach(t => {
+                if (t.jenis === "masuk") masuk += Number(t.nominal);
+                else keluar += Number(t.nominal);
+            });
+            document.getElementById("kasSumMasuk").innerText = formatRp(masuk);
+            document.getElementById("kasSumKeluar").innerText = formatRp(keluar);
+
+            let list = [...appData.kas];
+            if (filter !== "all") list = list.filter(t => t.jenis === filter);
+            list.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+
+            const tbody = document.getElementById("kasTableBody");
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-400">Belum ada transaksi kas tercatat.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map(t => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${t.tanggal}</td>
+                    <td class="px-4 py-3 font-medium text-slate-800">${t.keterangan}</td>
+                    <td class="px-4 py-3 text-center">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${t.jenis === "masuk" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">
+                            ${t.jenis === "masuk" ? "Masuk" : "Keluar"}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-right font-bold ${t.jenis === "masuk" ? "text-emerald-600" : "text-rose-600"}">
+                        ${t.jenis === "masuk" ? "+" : "-"}${formatRp(t.nominal)}
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                        <button onclick="deleteKasTransaction(${t.id})" class="${isBendaharaUnlocked ? "text-slate-400 hover:text-rose-600" : "text-slate-200 cursor-not-allowed"} p-1 transition">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        // ============================================================
+        // 4. DATA WARGA
+        // ============================================================
+        function renderWargaTable() {
+            const q = document.getElementById("wargaSearch").value.toLowerCase().trim();
+            const list = appData.warga.filter(w =>
+                w.nama.toLowerCase().includes(q) || (w.kk || "").toLowerCase().includes(q)
+            );
+            const tbody = document.getElementById("wargaTableBody");
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-400">Warga tidak ditemukan.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map((w, i) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 text-center text-slate-500 text-xs">${i + 1}</td>
+                    <td class="px-4 py-3 font-semibold text-slate-800">${w.nama}</td>
+                    <td class="px-4 py-3 text-slate-600 font-mono text-xs">${w.kk}</td>
+                    <td class="px-4 py-3 text-slate-500 text-xs">${w.alamat}</td>
+                    <td class="px-4 py-3 text-center whitespace-nowrap">
+                        <button onclick="openWargaModal(${w.id})" class="text-blue-600 hover:bg-blue-50 p-1.5 rounded-lg transition" title="Edit">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="deleteWarga(${w.id})" class="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg transition" title="Hapus">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openWargaModal(id = null) {
+            if (!requireBendahara()) return;
+            if (id) {
+                const w = appData.warga.find(x => x.id === id);
+                if (!w) return;
+                document.getElementById("wargaModalTitle").innerText = "Edit Data Warga";
+                document.getElementById("wargaId").value = w.id;
+                document.getElementById("wargaNama").value = w.nama;
+                document.getElementById("wargaKK").value = w.kk === "-" ? "" : w.kk;
+                document.getElementById("wargaAlamat").value = w.alamat;
+            } else {
+                document.getElementById("wargaModalTitle").innerText = "Tambah Warga Baru";
+                document.getElementById("wargaId").value = "";
+                document.getElementById("wargaNama").value = "";
+                document.getElementById("wargaKK").value = "";
+                document.getElementById("wargaAlamat").value = "DUSUN TALUN RT 006 RW 003";
+            }
+            document.getElementById("wargaModal").classList.remove("hidden");
+        }
+
+        function saveWarga(e) {
+            e.preventDefault();
+            if (!requireBendahara()) return;
+            const idVal = document.getElementById("wargaId").value;
+            const nama = document.getElementById("wargaNama").value.trim().toUpperCase();
+            const kk = document.getElementById("wargaKK").value.trim() || "-";
+            const alamat = document.getElementById("wargaAlamat").value.trim().toUpperCase();
+
+            if (idVal) {
+                const w = appData.warga.find(x => x.id === parseInt(idVal));
+                if (w) { w.nama = nama; w.kk = kk; w.alamat = alamat; }
+                showToast("Data warga diperbarui!");
+            } else {
+                const maxId = appData.warga.reduce((m, x) => Math.max(m, x.id), 0);
+                appData.warga.push({ id: maxId + 1, nama, kk, alamat });
+                showToast("Warga baru ditambahkan!");
+            }
+            saveData();
+            closeModal("wargaModal");
+            renderAll();
+        }
+
+        function deleteWarga(id) {
+            if (!requireBendahara()) return;
+            const w = appData.warga.find(x => x.id === id);
+            openConfirm("Hapus Warga?", `Data ${w ? w.nama : ""} akan dihapus dari daftar.`, () => {
+                appData.warga = appData.warga.filter(x => x.id !== id);
+                saveData();
+                renderAll();
+                showToast("Data warga dihapus.");
+            });
+        }
+
+        // ============================================================
+        // 5. PENGATURAN, EXPORT CSV / JSON & RESET
+        // ============================================================
+        function loadSettingsForm() {
+            document.getElementById("settingApiUrl").value = appData.settings.apiUrl || "";
+            document.getElementById("settingNominal").value = appData.settings.nominal || 8000;
+            document.getElementById("settingPin").value = appData.settings.pin || "1234";
+        }
+
+        async function saveSettings(e) {
+            e.preventDefault();
+            if (!requireBendahara()) return;
+            appData.settings.apiUrl = document.getElementById("settingApiUrl").value.trim();
+            appData.settings.nominal = parseInt(document.getElementById("settingNominal").value) || 8000;
+            appData.settings.pin = document.getElementById("settingPin").value.trim() || "1234";
+            saveData();
+            renderAll();
+
+            if (appData.settings.apiUrl) {
+                showToast("Pengaturan disimpan. Menguji koneksi Google Sheets...");
+                await syncFromGoogleSheets(true);
+            } else {
+                updateSyncBadge(false);
+                showToast("Pengaturan berhasil disimpan.");
+            }
+        }
+
+        function downloadCSV(filename, rows) {
+            const csv = "data:text/csv;charset=utf-8,\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+            const a = document.createElement("a");
+            a.setAttribute("href", encodeURI(csv));
+            a.setAttribute("download", filename);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function exportIuranCSV() {
+            const header = ["No", "Nama Kepala Keluarga", "No KK", "Alamat", ...PERIODS.map(p => p.short), "Total Lunas (Bln)", "Total Bayar (Rp)"];
+            const rows = [header];
+            appData.warga.forEach((w, i) => {
+                let lunas = 0;
+                const cols = PERIODS.map(p => {
+                    const ok = isPaid(p.key, w.id);
+                    if (ok) lunas++;
+                    return ok ? "LUNAS" : "BELUM";
+                });
+                rows.push([i + 1, w.nama, "'" + w.kk, w.alamat, ...cols, lunas, lunas * appData.settings.nominal]);
+            });
+            downloadCSV("Rekap_Iuran_RT006_RW003_Mulai_Okt2026.csv", rows);
+            showToast("CSV Rekap Iuran berhasil diunduh!");
+        }
+
+        function exportKasCSV() {
+            const rows = [["Tanggal", "Jenis", "Keterangan", "Nominal (Rp)"]];
+            [...appData.kas].sort((a, b) => a.tanggal.localeCompare(b.tanggal)).forEach(t => {
+                rows.push([t.tanggal, t.jenis === "masuk" ? "Pemasukan" : "Pengeluaran", t.keterangan, t.nominal]);
+            });
+            downloadCSV("Buku_Kas_RT006_RW003.csv", rows);
+            showToast("CSV Buku Kas berhasil diunduh!");
+        }
+
+        function exportBackupJSON() {
+            const str = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
+            const a = document.createElement("a");
+            a.setAttribute("href", str);
+            a.setAttribute("download", `Backup_Kas_RT006_RW003_${new Date().toISOString().split("T")[0]}.json`);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast("Backup JSON berhasil diunduh!");
+        }
+
+        function importBackupJSON(event) {
+            if (!requireBendahara()) { event.target.value = ""; return; }
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.warga)) {
+                        appData = parsed;
+                        saveData();
+                        renderAll();
+                        updateSyncBadge(!!(appData.settings && appData.settings.apiUrl));
+                        showToast("Data berhasil dipulihkan dari JSON!");
+                    } else {
+                        showToast("Format JSON tidak valid!", "error");
+                    }
+                } catch (err) {
+                    showToast("Gagal membaca file JSON!", "error");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        }
+
+        function confirmResetData() {
+            if (!requireBendahara()) return;
+            openConfirm("Reset Data?", "Semua transaksi & status iuran lokal akan dihapus dan dikembalikan ke 47 KK default.", () => {
+                resetObject();
+                updateSyncBadge(false);
+                renderAll();
+                showToast("Data direset ke kondisi awal.");
+            });
+        }
+
+        // ============================================================
+        // START APP
+        // ============================================================
+        window.onload = function() {
+            loadData();
+            populatePeriodSelects();
+            document.getElementById("kasTanggal").value = "2026-10-01";
+            updateBendaharaUI();
+            if ((appData.settings.apiUrl || "").trim()) {
+                syncFromGoogleSheets(false);
+            } else {
+                updateSyncBadge(false);
+            }
+        };
+    </script>
+</body>
+</html>
